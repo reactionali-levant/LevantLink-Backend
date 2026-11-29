@@ -1,0 +1,55 @@
+<?php
+
+return [
+    'not_found'                              => 'المستخدم غير موجود.',
+    'not_found_criteria'                     => 'لم يتم العثور على أي مستخدمين يطابقون الشروط.',
+    'fetched_successfully'                   => 'تم جلب المستخدمين بنجاح.',
+    'details_fetched'                        => 'تم جلب تفاصيل المستخدم بنجاح.',
+    'created_successfully'                   => 'تم إنشاء المستخدم بنجاح.',
+    'updated_successfully'                   => 'تم تحديث بيانات المستخدم بنجاح.',
+    'deleted_successfully'                   => 'تم حذف المستخدم بنجاح.',
+    'already_in_status'                      => 'هذا المستخدم يمتلك بالفعل الحالة :status.',
+    'status_updated_successfully'            => 'تم تحديث حالة المستخدم بنجاح.',
+    'password_updated_successfully'          => 'تم تحديث كلمة المرور بنجاح.',
+    'incorrect_current_password'             => 'كلمة المرور الحالية غير صحيحة.',
+    'password_changed_successfully'          => 'تم تغيير كلمة المرور بنجاح.',
+    'roles_updated_successfully'             => 'تم تحديث أدوار المستخدم بنجاح.',
+    'role_removed_successfully'              => 'تم إزالة دور المستخدم بنجاح.',
+    'roles_fetched_successfully'             => 'تم جلب الأدوار بنجاح.',
+    'role_details_fetched'                   => 'تم جلب تفاصيل الدور بنجاح.',
+    'permissions_fetched_successfully'       => 'تم جلب الصلاحيات بنجاح.',
+    'role_created_successfully'              => 'تم إنشاء الدور بنجاح.',
+    'permission_updated_successfully'       => 'تم تحديث الصلاحية بنجاح.',
+    'role_permissions_updated_successfully' => 'تم تعديل صلاحية الدور بنجاح.',
+    'role_not_found'                        => 'الدور غير موجود.',
+
+    'status' => [
+        'active'   => 'نشط',
+        'disabled' => 'غير نشط', 
+    ],
+
+    'filters' => [
+        'search'        => 'بحث',
+        'name'          => 'الاسم',
+        'status'        => 'الحالة',
+        'mobile'        => 'الموبايل',
+        'department_id' => 'القسم',
+    ],
+
+    'attributes' => [
+        'name'                  => 'الاسم',
+        'username'              => 'اسم المستخدم',
+        'email'                 => 'البريد الإلكتروني',
+        'mobile'                => 'رقم الموبايل',
+        'password'              => 'كلمة المرور',
+        'password_confirmation' => 'تأكيد كلمة المرور',
+        'old_password'          => 'كلمة المرور الحالية',
+        'new_password'          => 'كلمة المرور الجديدة',
+        'status'                => 'الحالة',
+        'department_id'         => 'القسم',
+        'roles'                 => 'الأدوار',
+        'roles.*'               => 'الدور',
+        'permissions'           => 'الصلاحيات',
+        'permissions.*'         => 'الصلاحية',
+    ],
+];

@@ -1,0 +1,165 @@
+stages:
+  - test
+  - deploy
+
+
+# ============================================================
+# DEV - TEST
+# ============================================================
+
+test_dev:
+  stage: test
+
+  tags:
+    - Omniya-Runner
+
+  script:
+    - echo "========================================"
+    - echo "Testing DEV branch"
+    - echo "========================================"
+    - php -v
+    - composer --version
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+
+
+# ============================================================
+# DEV - DEPLOY
+# ============================================================
+
+deploy_dev:
+  stage: deploy
+
+  tags:
+    - Omniya-Runner
+
+  environment:
+    name: development
+
+  script:
+
+    # --------------------------------------------------------
+    # Validate CI/CD variables
+    # --------------------------------------------------------
+
+    - |
+      echo "========================================"
+      echo "Validating deployment variables"
+      echo "========================================"
+
+      if [ -z "$DEPLOY_USER" ]; then
+        echo "ERROR: DEPLOY_USER is not configured."
+        exit 1
+      fi
+
+      if [ -z "$DEPLOY_HOST_DEV" ]; then
+        echo "ERROR: DEPLOY_HOST_DEV is not configured."
+        exit 1
+      fi
+
+      if [ -z "$DEPLOY_PATH_DEV" ]; then
+        echo "ERROR: DEPLOY_PATH_DEV is not configured."
+        exit 1
+      fi
+
+      echo "Deploy User : $DEPLOY_USER"
+      echo "Deploy Host : $DEPLOY_HOST_DEV"
+      echo "Deploy Path : $DEPLOY_PATH_DEV"
+      echo "Commit      : $CI_COMMIT_SHORT_SHA"
+
+
+    # --------------------------------------------------------
+    # Test SSH connectivity
+    # --------------------------------------------------------
+
+    - |
+      echo "========================================"
+      echo "Testing SSH connection"
+      echo "========================================"
+
+      ssh \
+        -o BatchMode=yes \
+        -o ConnectTimeout=10 \
+        "$DEPLOY_USER@$DEPLOY_HOST_DEV" \
+        "echo 'SSH connection successful.'"
+
+
+    # --------------------------------------------------------
+    # Deploy application
+    # --------------------------------------------------------
+
+    - |
+      echo "========================================"
+      echo "Deploying commit $CI_COMMIT_SHORT_SHA"
+      echo "========================================"
+
+      ssh \
+        -o BatchMode=yes \
+        "$DEPLOY_USER@$DEPLOY_HOST_DEV" \
+        "bash -se" <<EOF
+
+      set -e
+
+      echo "========================================"
+      echo "Changing to application directory"
+      echo "========================================"
+
+      cd "$DEPLOY_PATH_DEV"
+
+
+      echo "========================================"
+      echo "Fetching source code"
+      echo "========================================"
+
+      git fetch origin dev
+
+
+      echo "========================================"
+      echo "Deploying commit $CI_COMMIT_SHORT_SHA"
+      echo "========================================"
+
+      git reset --hard "$CI_COMMIT_SHA"
+
+
+      echo "========================================"
+      echo "Installing Composer dependencies"
+      echo "========================================"
+
+      composer install \
+        --no-interaction \
+        --prefer-dist \
+        --optimize-autoloader
+
+
+      echo "========================================"
+      echo "Running Laravel migrations"
+      echo "========================================"
+
+      docker exec crm_app php /var/www/html/artisan migrate --force
+      docker exec crm_app php artisan db:seed --class=PermissionSeeder
+
+      echo "========================================"
+      echo "Clearing Laravel cache"
+      echo "========================================"
+
+      docker exec crm_app php /var/www/html/artisan optimize:clear
+
+      echo "========================================"
+      echo "Restarting Laravel queue workers"
+      echo "========================================"
+
+      docker exec crm_app php /var/www/html/artisan queue:restart || true
+
+
+      echo "========================================"
+      echo "Deployment completed successfully"
+      echo "========================================"
+
+      echo "Deployed commit:"
+      git rev-parse --short HEAD
+
+      EOF
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
